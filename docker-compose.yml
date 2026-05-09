@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  nominatim:
+    image: mediagis/nominatim:4.4
+    container_name: kerno-nominatim
+    ports:
+      - "8080:8080"
+    environment:
+      # Configuración básica
+      PBF_URL: https://download.geofabrik.de/south-america/bolivia-latest.osm.pbf
+      REPLICATION_URL: https://download.geofabrik.de/south-america/bolivia-updates/
+      IMPORT_WIKIPEDIA: "false"
+      IMPORT_US_POSTCODES: "false"
+      IMPORT_GB_POSTCODES: "false"
+      # Configuración de PostgreSQL
+      POSTGRES_HOST: nominatim-db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: nominatim
+      POSTGRES_USER: nominatim
+      POSTGRES_PASSWORD: nominatim123
+      # Configuración de rendimiento
+      NOMINATIM_PASSWORD: kerno2024
+      THREADS: 4
+    volumes:
+      - nominatim-data:/var/lib/postgresql/14/main
+      - ./nominatim-config:/etc/nominatim
+    depends_on:
+      - nominatim-db
+    restart: unless-stopped
+    networks:
+      - nominatim-network
+
+  nominatim-db:
+    image: postgis/postgis:15-3.3
+    container_name: kerno-nominatim-db
+    environment:
+      POSTGRES_DB: nominatim
+      POSTGRES_USER: nominatim
+      POSTGRES_PASSWORD: nominatim123
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
+    volumes:
+      - nominatim-db-data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    restart: unless-stopped
+    networks:
+      - nominatim-network
+    command: >
+      postgres
+      -c shared_preload_libraries=postgis-3
+      -c max_connections=200
+      -c shared_buffers=2GB
+      -c effective_cache_size=6GB
+      -c maintenance_work_mem=1GB
+      -c checkpoint_completion_target=0.9
+      -c wal_buffers=16MB
+      -c default_statistics_target=100
+
+volumes:
+  nominatim-data:
+    driver: local
+  nominatim-db-data:
+    driver: local
+
+networks:
+  nominatim-network:
+    driver: bridge

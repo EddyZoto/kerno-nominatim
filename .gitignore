@@ -1,0 +1,61 @@
+# Docker volumes and data
+nominatim-data/
+nominatim-db-data/
+
+# Configuration files with sensitive data
+.env
+.env.local
+.env.production
+
+# Nominatim configuration
+nominatim-config/local.php
+nominatim-config/settings.php
+
+# Downloaded OSM data
+*.osm.pbf
+*.osm.bz2
+*.osm
+
+# Nominatim build files
+build/
+data/
+
+# Logs
+*.log
+logs/
+
+# Backup files
+*.sql
+*.dump
+backup_*.sql
+
+# Temporary files
+*.tmp
+*.temp
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+# IDE and editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Docker compose override
+docker-compose.override.yml
+
+# Cache directories
+.cache/
+
+# Runtime files
+*.pid
+*.lock
