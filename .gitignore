@@ -2,6 +2,10 @@
 nominatim-data/
 nominatim-db-data/
 
+# Node.js
+node_modules/
+package-lock.json
+
 # Configuration files with sensitive data
 .env
 .env.local
