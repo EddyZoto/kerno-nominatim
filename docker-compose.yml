@@ -1,4 +1,22 @@
 services:
+  nominatim-db:
+    image: postgis/postgis:15-3.3
+    container_name: kerno-nominatim-db
+    environment:
+      POSTGRES_DB: nominatim
+      POSTGRES_USER: nominatim
+      POSTGRES_PASSWORD: nominatim123
+    volumes:
+      - nominatim-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nominatim -d nominatim"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - nominatim-network
+
   nominatim:
     image: mediagis/nominatim:4.4
     container_name: kerno-nominatim
@@ -22,19 +40,21 @@ services:
     volumes:
       - nominatim-data:/var/lib/postgresql/14/main
     depends_on:
-      - nominatim-db
+      nominatim-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/status || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 300s
     restart: unless-stopped
+    networks:
+      - nominatim-network
 
-  nominatim-db:
-    image: postgis/postgis:15-3.3
-    container_name: kerno-nominatim-db
-    environment:
-      POSTGRES_DB: nominatim
-      POSTGRES_USER: nominatim
-      POSTGRES_PASSWORD: nominatim123
-    volumes:
-      - nominatim-db-data:/var/lib/postgresql/data
-    restart: unless-stopped
+networks:
+  nominatim-network:
+    driver: bridge
 
 volumes:
   nominatim-data:

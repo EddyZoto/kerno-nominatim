@@ -5,13 +5,15 @@
   "scripts": {
     "check-docker": "node scripts/check-docker.js",
     "check-import": "node scripts/check-import.js",
+    "check-status": "node scripts/check-status.js",
     "install-nominatim": "node scripts/install.js",
     "start": "node scripts/start.js",
     "stop": "node scripts/stop.js",
     "restart": "node scripts/restart.js",
     "logs": "node scripts/logs.js",
     "test": "node scripts/test.js",
-    "status": "docker-compose ps"
+    "status": "node scripts/check-status.js",
+    "clean": "node scripts/clean.js"
   },
   "keywords": ["nominatim", "geocoding", "bolivia", "openstreetmap"],
   "author": "Kerno Team",

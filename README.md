@@ -1,252 +1,243 @@
 # 🗺️ Kerno Nominatim - Geocodificación para Bolivia
 
-Servicio simple de geocodificación usando OpenStreetMap para Bolivia.
+Servicio de geocodificación usando OpenStreetMap para Bolivia. Corre en Docker, expone una API REST en el puerto **5002**.
 
-## 🚀 Instalación Automática
+---
 
-### ⚠️ Antes de Empezar - Verificar Docker
+## 🚀 Instalación
 
-Si es tu primera vez, verifica que Docker esté correctamente instalado:
+### Requisitos previos
+- **Docker Desktop** instalado y corriendo
+- **Node.js** instalado
+- 4 GB RAM disponibles, 20 GB de disco libre
+- Conexión a internet (solo para la descarga inicial)
+
+### Pasos
 
 ```bash
-npm run check-docker
-```
-
-### Opción 1: Con NPM (Recomendado)
-```bash
-# Instalar dependencias
+# 1. Instalar dependencias Node
 npm install
 
-# Verificar Docker (opcional pero recomendado)
+# 2. (Opcional) Verificar que Docker esté funcionando
 npm run check-docker
 
-# Instalar y iniciar Nominatim (detecta automáticamente Windows/Linux/Mac)
+# 3. Instalar e iniciar Nominatim por primera vez
 npm run install-nominatim
 ```
 
-### Opción 2: Scripts Directos
+> ⏱️ **Primera vez:** descarga e importa los datos de Bolivia (~162 MB). Tarda entre 5 y 10 minutos dependiendo de tu hardware y conexión.
 
-**Windows:**
+---
+
+## 📋 Comandos disponibles
+
 ```bash
-scripts\windows\start-nominatim.bat
+npm run check-docker       # Verificar que Docker esté funcionando
+npm run install-nominatim  # Instalar e iniciar por primera vez
+npm run check-import       # Ver progreso de la importación inicial
+npm start                  # Iniciar el servicio
+npm stop                   # Detener el servicio
+npm restart                # Reiniciar el servicio
+npm run logs               # Ver logs en tiempo real
+npm test                   # Probar el servicio (ver resultados reales)
+npm run status             # Ver estado de los contenedores
+npm run clean              # Limpiar todo y empezar de cero
 ```
 
-**Linux/Mac:**
-```bash
-chmod +x scripts/linux/*.sh
-scripts/linux/start-nominatim.sh
-```
+---
 
-**⏱️ Primera vez:** La descarga e importación de datos de Bolivia toma aproximadamente 30-60 minutos.
+## ✅ Verificar que funciona
 
-## 📋 Comandos Disponibles
-
-### Con NPM (Multiplataforma)
-```bash
-npm run check-docker           # Verificar que Docker esté funcionando
-npm run install-nominatim      # Instalar e iniciar por primera vez
-npm run check-import           # Verificar progreso de importación
-npm start                      # Iniciar servicio
-npm stop                       # Detener servicio
-npm restart                    # Reiniciar servicio
-npm run logs                   # Ver logs en tiempo real
-npm test                       # Probar el servicio
-npm run status                 # Ver estado de contenedores
-```
-
-### Scripts Directos
-
-**Windows (.bat):**
-- `scripts\windows\start-nominatim.bat` - Iniciar servicio
-- `scripts\windows\stop-nominatim.bat` - Detener servicio  
-- `scripts\windows\restart-nominatim.bat` - Reiniciar servicio
-- `scripts\windows\logs-nominatim.bat` - Ver logs
-- `scripts\windows\test-nominatim.bat` - Probar servicio
-
-**Linux/Mac (.sh):**
-- `scripts/linux/start-nominatim.sh` - Iniciar servicio
-- `scripts/linux/stop-nominatim.sh` - Detener servicio  
-- `scripts/linux/restart-nominatim.sh` - Reiniciar servicio
-- `scripts/linux/logs-nominatim.sh` - Ver logs
-- `scripts/linux/test-nominatim.sh` - Probar servicio
-
-## ✅ Verificar Instalación
-
-### 1. Verificar que el servicio esté corriendo
+### 1. Ver estado de los contenedores
 ```bash
 npm run status
-# o
-docker-compose ps
 ```
+Deberías ver dos contenedores corriendo: `kerno-nominatim-db` y `kerno-nominatim`.
 
-### 2. Verificar progreso de importación (primera vez)
+### 2. Monitorear la importación inicial
 ```bash
 npm run check-import
+# o ver los logs en tiempo real:
+npm run logs
 ```
+Cuando la importación termina, los logs muestran `FINISHED` en todos los ranks.
 
-### 3. Probar el servicio (cuando esté listo)
+### 3. Probar el servicio
 ```bash
 npm test
 ```
 
-### 4. Probar en el navegador
-Abrir: http://localhost:5002
+Verás algo así cuando todo está bien:
 
-### 5. Ejemplos de API
-```bash
-# Buscar lugares
+```
+══════════════════════════════════════════════════
+  KERNO NOMINATIM — TEST DEL SERVICIO
+══════════════════════════════════════════════════
+
+[1/4] Verificando que el servicio responde...
+  ✅ Servicio OK (puerto 5002)
+
+[2/4] Búsqueda: "La Paz"
+  ✅ 2 resultado(s) encontrado(s)
+  Nombre: La Paz, Bolivia
+  Tipo   : administrative
+  Lat    : -15
+  Lon    : -68.333333
+
+[3/4] Búsqueda: "Cochabamba"
+  ✅ 2 resultado(s) encontrado(s)
+  Nombre: Cochabamba, Bolivia
+  Tipo   : administrative
+  Lat    : -17.3330142
+  Lon    : -65.5010931
+
+[4/4] Geocodificación inversa (centro de La Paz: -16.495, -68.134)
+  ✅ Resultado encontrado
+  Nombre completo: Policlínico Central de CNS, Calle Ingavi, Central...
+  Dirección desglosada:
+    building: Policlínico Central de CNS
+    road: Calle Ingavi
+    city: La Paz
+    country: Bolivia
+```
+
+El resumen al final del test es solo una **guía de referencia** — te dice qué significa cada símbolo (✅ / ⚠️ / ❌) por si en el futuro algo falla. Si todo salió ✅, el servicio está funcionando correctamente.
+
+### 4. Probar en el navegador
+Abre: http://localhost:5002
+
+---
+
+## 📡 API
+
+### Búsqueda por nombre (geocodificación directa)
+```
+GET http://localhost:5002/search?q=<lugar>&format=json&limit=<n>
+```
+
+Ejemplos:
+```
 http://localhost:5002/search?q=La+Paz&format=json
 http://localhost:5002/search?q=Plaza+Murillo&format=json
 http://localhost:5002/search?q=Cochabamba&format=json
+```
 
-# Geocodificación inversa
+### Coordenadas → dirección (geocodificación inversa)
+```
+GET http://localhost:5002/reverse?lat=<lat>&lon=<lon>&format=json
+```
+
+Ejemplo:
+```
 http://localhost:5002/reverse?lat=-16.495&lon=-68.134&format=json
 ```
 
-## ⏱️ Tiempo de Importación
-
-**Primera vez:** La importación de datos de Bolivia toma aproximadamente **5-10 minutos** dependiendo de tu hardware:
-- **Descarga:** ~2 minutos (162MB)
-- **Importación:** ~3-8 minutos
-- **Total:** ~5-10 minutos
-
-**Siguientes veces:** El servicio inicia en ~30 segundos (datos ya importados)
-
-## 📡 Uso de la API
-
-### Buscar lugares (Geocodificación Directa)
-```bash
-curl "http://localhost:5002/search?q=La+Paz&format=json&limit=1"
-```
-
-### Obtener dirección desde coordenadas (Geocodificación Inversa)
-```bash
-curl "http://localhost:5002/reverse?lat=-16.495&lon=-68.134&format=json"
-```
-
-### Respuesta de ejemplo:
+### Respuesta de ejemplo (búsqueda)
 ```json
 [
   {
     "place_id": 123456,
-    "lat": "-16.495",
-    "lon": "-68.134",
     "display_name": "La Paz, Bolivia",
-    "class": "place",
-    "type": "city"
+    "lat": "-15.0",
+    "lon": "-68.333333",
+    "type": "administrative",
+    "osm_type": "relation"
   }
 ]
 ```
 
-## 🔧 Requisitos del Sistema
+---
 
-- **Docker Desktop** instalado y corriendo
-- **Node.js** (para comandos npm)
-- **4GB RAM** mínimo disponible
-- **20GB espacio** en disco libre
-- **Conexión a internet** (para descarga inicial)
+## � Docker Desktop — Nota sobre el puerto
 
-## � Información Técnica
+En Docker Desktop, Nominatim aparece como un **grupo de compose** llamado `kerno-nominatim`. Dentro del grupo hay dos contenedores:
 
-- **Puerto:** 5002
-- **Datos:** Solo Bolivia (descarga automática)
-- **Formato:** JSON
-- **Base de datos:** PostgreSQL con PostGIS
-- **Archivo de datos:** `bolivia-latest.osm.pbf` (excluido de Git)
+| Contenedor          | Descripción                        | Puerto         |
+|---------------------|------------------------------------|----------------|
+| `kerno-nominatim`   | Servicio Nominatim (API REST)      | **5002 → 8080** |
+| `kerno-nominatim-db`| Base de datos PostgreSQL/PostGIS   | interno        |
 
-## 🐛 Solución de Problemas
+Si en la lista principal de Docker Desktop no ves el puerto, haz click en el grupo `kerno-nominatim` para expandirlo y verás el contenedor con el puerto `5002:8080` mapeado.
 
-### Problema: Test devuelve arrays vacíos [] o sin datos JSON
+---
 
-**Causa:** Nominatim aún está importando los datos de Bolivia.
+## 🔄 Empezar de cero (reset completo)
 
-**Solución:**
+Si algo salió mal durante la instalación, hay datos corruptos, o simplemente quieres reinstalar desde cero:
+
 ```bash
-# 1. Verificar el progreso de importación
-npm run check-import
+npm run clean
+```
 
-# 2. Ver logs en tiempo real para monitorear
-npm run logs
+Este comando:
+1. Detiene y elimina los contenedores
+2. Elimina los volúmenes de datos (base de datos + datos importados)
+3. Deja el entorno limpio para una instalación fresca
 
-# 3. Esperar a que termine la importación (5-10 minutos primera vez)
-# 4. Probar nuevamente cuando esté listo
+Después del clean, instala de nuevo:
+```bash
+npm run install-nominatim
+```
+
+> ⚠️ `npm run clean` **borra todos los datos importados**. La próxima vez que inicies, volverá a descargar e importar Bolivia desde cero (~5-10 min).
+
+---
+
+## 🐛 Solución de problemas
+
+### Test muestra ⚠️ Respuesta vacía `[]`
+Nominatim aún está importando los datos. Es normal en la primera instalación.
+```bash
+npm run check-import   # ver progreso
+npm run logs           # ver logs en tiempo real
+```
+Cuando termine, vuelve a correr `npm test`.
+
+### Test muestra ❌ Error de conexión
+Los contenedores no están corriendo.
+```bash
+npm start
+# espera ~30 segundos y prueba de nuevo
 npm test
 ```
 
-**Indicadores de que está listo:**
-- Los logs muestran "FINISHED" en todos los ranks
-- `npm run check-import` muestra "✅ Nominatim está listo"
-- Las consultas devuelven datos JSON con información real
-
-### Problema: Error "cannot find the file specified" o Docker no responde
-
-**Causa:** Docker Desktop no está instalado o no está corriendo.
-
-**Solución:**
+### El servicio no responde después de iniciar
 ```bash
-# 1. Verificar Docker
+npm run logs     # revisar qué está pasando
+npm run status   # ver estado de los contenedores
+npm restart      # reiniciar si es necesario
+```
+
+### Error de Docker (Docker no encontrado o no corre)
+```bash
 npm run check-docker
+```
+Si Docker no está corriendo, abre Docker Desktop y espera a que diga "Docker Desktop is running".
 
-# 2. Si Docker no está instalado:
-# - Descarga Docker Desktop desde: https://www.docker.com/products/docker-desktop
-# - Instala y reinicia tu computadora
-# - Abre Docker Desktop desde el menú de inicio
-
-# 3. Si Docker está instalado pero no corriendo:
-# - Abre Docker Desktop
-# - Espera a que aparezca "Docker Desktop is running"
-# - Vuelve a intentar: npm run install-nominatim
+### Datos corruptos o errores de importación
+```bash
+npm run clean
+npm run install-nominatim
 ```
 
-### Problema: Test devuelve arrays vacíos [] o sin datos JSON
-
-**Causa:** Nominatim aún está importando los datos de Bolivia.
-
-**Solución:**
+### Error de permisos en Linux/Mac
 ```bash
-# 1. Verificar el progreso de importación
-npm run check-import
-
-# 2. Ver logs en tiempo real para monitorear
-npm run logs
-
-# 3. Esperar a que termine la importación (5-10 minutos primera vez)
-# 4. Probar nuevamente cuando esté listo
-npm test
-```
-
-**Indicadores de que está listo:**
-- Los logs muestran "FINISHED" en todos los ranks
-- `npm run check-import` muestra "✅ Nominatim está listo"
-- Las consultas devuelven datos JSON con información real
-
-### Problema: Servicio no responde
-```bash
-# Ver logs detallados
-npm run logs
-
-# Verificar estado de contenedores
-npm run status
-
-# Reiniciar servicio
-npm restart
-```
-
-### Problema: Error de permisos (Linux)
-```bash
-# Agregar usuario al grupo docker
 sudo usermod -aG docker $USER
-
-# Reiniciar sesión o ejecutar
 newgrp docker
-
-# Verificar que funciona
 npm run check-docker
 ```
 
-## ❗ Importante
+---
 
-- El archivo de datos de Bolivia (*.osm.pbf) se descarga automáticamente
-- Este archivo NO se sube a GitHub (está en .gitignore)
-- La primera importación puede tomar tiempo dependiendo de tu conexión
-- Una vez importado, el servicio inicia rápidamente
+## ℹ️ Información técnica
+
+| Parámetro       | Valor                                      |
+|-----------------|--------------------------------------------|
+| Puerto          | 5002                                       |
+| Imagen          | mediagis/nominatim:4.4                     |
+| Base de datos   | PostgreSQL 15 + PostGIS 3.3                |
+| Datos           | Bolivia (Geofabrik, ~162 MB)               |
+| Formato API     | JSON                                       |
+| Replicación     | Geofabrik Bolivia updates                  |
+
+Los datos de Bolivia (`*.osm.pbf`) se descargan automáticamente y **no se suben a Git** (están en `.gitignore`).
